@@ -2,6 +2,8 @@
 
 **Shake your page and see which Playwright locators fall over.**
 
+**[Try it in your browser](https://shuja990.github.io/domquake/)**, nothing to install.
+
 Your tests pass today. Next week someone adds a banner, renames a CSS class or sorts a list differently, and ten tests go red. Or worse: they stay green while clicking the wrong button.
 
 domquake finds those locators before that happens. It takes a copy of your page, makes 16 small changes that developers make all the time, and checks after each one whether your locator still finds the same element.
@@ -88,9 +90,9 @@ const result = await shake(page.getByRole('button', { name: 'Save' }));
 expect(result.wrong).toBe(0);
 ```
 
-Or without installing anything, in the playground (`npm run site`, then open `site/index.html`):
+Or without installing anything, in the [playground](https://shuja990.github.io/domquake/):
 
-![The playground: click an element, shake the page, watch the locators](docs/playground.png)
+[![The playground: click an element, shake the page, watch the locators](docs/playground.png)](https://shuja990.github.io/domquake/)
 
 ## The quakes
 
