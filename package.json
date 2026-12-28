@@ -1,0 +1,54 @@
+{
+  "name": "domquake",
+  "version": "0.1.0",
+  "description": "Shake your page and see which Playwright locators fall over. Stress tests locators against realistic UI changes, before those changes happen.",
+  "keywords": [
+    "playwright",
+    "locator",
+    "selector",
+    "testing",
+    "e2e",
+    "flaky",
+    "test-automation",
+    "qa",
+    "mutation-testing"
+  ],
+  "license": "MIT",
+  "main": "src/index.js",
+  "types": "src/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./src/index.d.ts",
+      "default": "./src/index.js"
+    },
+    "./reporter": "./src/reporter.js",
+    "./package.json": "./package.json"
+  },
+  "bin": {
+    "domquake": "bin/domquake.js"
+  },
+  "files": [
+    "src",
+    "bin"
+  ],
+  "engines": {
+    "node": ">=18"
+  },
+  "scripts": {
+    "test": "node --test --test-concurrency=4 test/*.test.js",
+    "site": "node playground/build.js",
+    "study": "node study/study.js"
+  },
+  "peerDependencies": {
+    "@playwright/test": ">=1.40"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.63.0"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/shuja990/domquake.git"
+  },
+  "homepage": "https://github.com/shuja990/domquake#readme",
+  "bugs": "https://github.com/shuja990/domquake/issues"
+}

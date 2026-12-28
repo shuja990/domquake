@@ -1,0 +1,99 @@
+{
+ "made": "2026-12-28",
+ "pages": 37,
+ "elements": 855,
+ "locators": 4399,
+ "shakes": 60443,
+ "styles": [
+  {
+   "style": "Element id",
+   "locators": 70,
+   "survives": 99.4,
+   "survivesText": "99%",
+   "text": 100,
+   "textText": "100%",
+   "wrong": "0%"
+  },
+  {
+   "style": "getByRole with name",
+   "locators": 520,
+   "survives": 93.4,
+   "survivesText": "93%",
+   "text": 3.5,
+   "textText": "3%",
+   "wrong": "0%"
+  },
+  {
+   "style": "getByLabel",
+   "locators": 43,
+   "survives": 91.9,
+   "survivesText": "92%",
+   "text": 4.7,
+   "textText": "5%",
+   "wrong": "0%"
+  },
+  {
+   "style": "getByText",
+   "locators": 273,
+   "survives": 90.5,
+   "survivesText": "90%",
+   "text": 2.9,
+   "textText": "3%",
+   "wrong": "0%"
+  },
+  {
+   "style": "getByRole with exact name",
+   "locators": 555,
+   "survives": 86.1,
+   "survivesText": "86%",
+   "text": 3.4,
+   "textText": "3%",
+   "wrong": "0%"
+  },
+  {
+   "style": "XPath by exact text",
+   "locators": 297,
+   "survives": 76.8,
+   "survivesText": "77%",
+   "text": 3,
+   "textText": "3%",
+   "wrong": "0%"
+  },
+  {
+   "style": "Tag and position (nth)",
+   "locators": 855,
+   "survives": 72.6,
+   "survivesText": "73%",
+   "text": 100,
+   "textText": "100%",
+   "wrong": "100%"
+  },
+  {
+   "style": "CSS class",
+   "locators": 79,
+   "survives": 71.9,
+   "survivesText": "72%",
+   "text": 100,
+   "textText": "100%",
+   "wrong": "0%"
+  },
+  {
+   "style": "CSS path from devtools",
+   "locators": 852,
+   "survives": 65.3,
+   "survivesText": "65%",
+   "text": 100,
+   "textText": "100%",
+   "wrong": "91%"
+  },
+  {
+   "style": "Absolute XPath",
+   "locators": 855,
+   "survives": 53,
+   "survivesText": "53%",
+   "text": 100,
+   "textText": "100%",
+   "wrong": "79%"
+  }
+ ]
+}

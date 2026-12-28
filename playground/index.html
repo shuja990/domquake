@@ -1,0 +1,244 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width">
+<title>Domquake playground</title>
+<meta name="claude:search" content="A stress tester for Playwright locators. Click any element on a sample page or on your own pasted HTML, and see which ways of finding it survive everyday page changes such as new CSS classes, extra wrappers and new list items. Results are drawn as seismograph lines on a yellow and white page. Also called a locator or selector robustness checker.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..112,400..800&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#171614);--ink:light-dark(#141414,#f3f1ec);--soft:light-dark(#5b5b57,#b3afa6);--rule:light-dark(#d9d8d3,#3a3833);--band:#ffd21f;--bad:light-dark(#d3122a,#ff6a6f);--panel:light-dark(#f5f4f0,#211f1c)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Archivo,system-ui,sans-serif;overflow-x:clip}
+header,section{padding-inline:max(4vw,16px)}
+header{background:var(--band);color:#141414;padding-block:22px 18px;display:flex;flex-wrap:wrap;gap:6px 36px;align-items:end}
+h1{font-size:clamp(34px,5vw,52px);line-height:1;margin:0;font-weight:800;font-stretch:112%;letter-spacing:-.02em}
+header p{margin:0;max-width:56ch;font-size:17px;flex:1 1 320px}
+h2{font-size:clamp(26px,3.4vw,38px);line-height:1.08;margin:0 0 10px;max-width:30ch;font-weight:750;letter-spacing:-.01em}
+h3{font-size:17px;margin:0}
+code,pre,.mono{font:14px/1.45 ui-monospace,"SF Mono",Menlo,Consolas,monospace}code{overflow-wrap:anywhere}
+section{padding-block:clamp(36px,5vw,64px)}#lab{padding-block:18px 40px;background:var(--band);color:#141414}
+.lab{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);background:var(--bg);color:var(--ink);border:2px solid #141414}
+.left{border-right:2px solid #141414;display:flex;flex-direction:column}
+.bar{display:flex;flex-wrap:wrap;gap:8px;padding:10px;border-bottom:1.5px solid var(--ink);align-items:center}
+button,input,textarea{font:inherit;color:inherit;background:var(--bg);border:1.5px solid var(--ink);min-height:44px;padding:0 14px;border-radius:0}
+button{cursor:pointer}button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+button:disabled{opacity:.4;cursor:default;text-decoration:line-through}
+.go{background:#d3122a;border-color:#d3122a;color:#fff;font-weight:700;margin-left:auto}
+:focus-visible{outline:3px solid #d3122a;outline-offset:2px}
+iframe{display:block;width:100%;height:440px;border:0;background:#fff}
+.quakes{display:flex;flex-wrap:wrap;gap:6px;padding:10px;border-top:1.5px solid var(--ink)}
+.quakes button{min-height:44px;padding:0 10px;font-size:14px}
+#note{padding:0 12px 14px;margin:0;font-size:15px;min-height:62px}
+.right{display:flex;flex-direction:column}
+.right>p{margin:0;padding:12px 16px;border-bottom:1.5px solid var(--ink)}
+.lane{padding:11px 16px 9px;border-bottom:1px solid var(--rule);display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 14px;align-items:center}
+.lane b{font-size:20px;font-variant-numeric:tabular-nums}
+.lane small{grid-column:1/-1;font-size:14px;color:var(--soft)}.lane small.bad{color:var(--bad);font-weight:600}
+.lane svg{grid-column:1/-1;display:block;width:100%;height:38px;overflow:visible}
+.lane path{fill:none;stroke:currentColor;stroke-width:1.5;vector-effect:non-scaling-stroke;stroke-linejoin:round}
+.lane .none{stroke-dasharray:2 4;opacity:.5}.lane .wrong{stroke:var(--bad);stroke-width:2.2}
+.lane .off{visibility:hidden}.lane .now{stroke-width:3}
+form{display:flex;gap:8px;padding:12px 16px;margin-top:auto;flex-wrap:wrap}form label{flex-basis:100%;font-weight:600}form input{flex:1 1 200px;font-size:16px}
+dialog{width:min(760px,94vw);border:2px solid var(--ink);background:var(--bg);color:var(--ink);padding:18px}dialog::backdrop{background:#0009}
+textarea{width:100%;height:46vh;padding:12px;font:16px/1.4 ui-monospace,Menlo,monospace;margin:10px 0}
+.lead{max-width:66ch;margin:0 0 26px;color:var(--soft);font-size:17px}
+.chart{display:grid;gap:16px}.chart>div{display:grid;grid-template-columns:minmax(0,270px) minmax(0,1fr);gap:4px 18px;align-items:center}
+.pair{display:grid;gap:3px}.pair span{display:grid;grid-template-columns:minmax(0,1fr) 210px;gap:10px;align-items:center;font-size:14px}
+.pair i{display:block;height:17px;background:var(--ink);min-width:2px}.pair span+span i{background:var(--band);outline:1.5px solid var(--ink);outline-offset:-1.5px;height:12px}
+.list{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,290px),1fr));gap:22px 32px;margin-top:26px}.list p{margin:3px 0 0;color:var(--soft);font-size:15.5px}
+.use{background:var(--band);color:#141414}.use .lead{color:#141414}
+pre{background:#141414;color:#f3f1ec;padding:16px;margin:0;overflow-x:auto}.code{margin-bottom:14px;position:relative;max-width:820px}.code button{position:absolute;right:8px;top:8px;background:#141414;color:#fff;border-color:#777}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:18px 40px}.two p{margin:4px 0 0;color:var(--soft)}
+@media(max-width:860px){.lab{grid-template-columns:minmax(0,1fr)}.left{border-right:0;border-bottom:2px solid #141414}iframe{height:360px}.chart>div{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:480px){.pair span{grid-template-columns:minmax(0,1fr) 128px;font-size:13.5px}#lab{padding-inline:0}.lab{border-inline:0}}
+</style>
+</head>
+<body>
+<header>
+  <h1>domquake</h1>
+  <p>Shake a page and see which Playwright locators fall over. Click anything in the preview, then press Shake.</p>
+</header>
+<section id="lab" aria-label="Playground">
+  <div class="lab">
+    <div class="left">
+      <div class="bar"><span id="samples" style="display:contents"></span><button type="button" id="own">Paste HTML</button><button type="button" id="go" class="go">Shake</button></div>
+      <iframe id="stage" src="stage.html" title="Preview page. Click an element to test it."></iframe>
+      <div class="quakes" id="quakes" role="group" aria-label="Try one page change"></div>
+      <p id="note" aria-live="polite">Loading the preview.</p>
+    </div>
+    <div class="right">
+      <p id="picked">Ways to find the element</p>
+      <div id="lanes"></div>
+      <form id="add"><label for="mine">Test your own locator</label><input id="mine" class="mono" autocomplete="off" spellcheck="false" placeholder="getByRole('button').nth(1)"><button type="submit">Add</button></form>
+    </div>
+  </div>
+</section>
+<section>
+  <h2>Locators that count positions can hit the wrong element. Named ones never did</h2>
+  <p class="lead" id="studylead"></p>
+  <div class="chart" id="chart"></div>
+  <p class="lead" style="margin:26px 0 0">How to read this fairly: the everyday changes were chosen by the author of this tool, and none of them replaces the words on the element. That is why replaced text has its own bar. Only 70 elements had an id we could use. If your labels change often, or you test in many languages, test ids are the safer choice. The page changes were simulated, so this shows what would break, not how often it happens in real life.</p>
+</section>
+<section style="background:var(--panel)">
+  <h2>What the shaking does</h2>
+  <p class="lead">One rule decides what counts as a fair change: a person who could find the element before can still find it after. If a person can, a good locator should too.</p>
+  <div class="list" id="list"></div>
+</section>
+<section class="use">
+  <h2>Shake your whole test suite</h2>
+  <p class="lead">Wrap your Playwright config. Your tests stay as they are, and nothing changes until you ask for a shake.</p>
+  <div class="code"><button type="button" data-copy>Copy</button><pre>import { defineConfig } from '@playwright/test';
+import { withDomquake } from 'domquake';
+
+export default withDomquake(defineConfig({
+  // your config, unchanged
+}));</pre></div>
+  <div class="code"><button type="button" data-copy>Copy</button><pre>DOMQUAKE=1 npx playwright test</pre></div>
+  <p class="lead" style="margin:0">You get a report with every locator your tests used, the line it is on, what breaks it, and a stronger one to paste in. All shaking happens on a copy of the page, never on your app.</p>
+</section>
+<section>
+  <h2>What a spike means</h2>
+  <div class="two">
+    <div><h3>Black spike: it broke</h3><p>The locator finds nothing, or finds several elements. Annoying, but your test fails and tells you.</p></div>
+    <div><h3 style="color:var(--bad)">Red spike: wrong element</h3><p>The locator finds a different element and says nothing. Your test may remove the wrong person from the team and still pass.</p></div>
+    <div><h3>Dotted line: does not apply</h3><p>For example, there is no list to add an item to. It does not count for or against the score.</p></div>
+  </div>
+</section>
+<dialog id="paste"><h3>Paste your page</h3><p style="margin:4px 0 0">In your browser: open developer tools, right click the html tag, copy the outer HTML. It stays in this tab. Scripts and outside stylesheets are removed.</p>
+  <textarea id="html" spellcheck="false" aria-label="HTML" placeholder="&lt;button class=&quot;btn&quot;&gt;Save&lt;/button&gt;"></textarea>
+  <div style="display:flex;gap:8px"><button type="button" id="load">Use this page</button><button type="button" id="cancel">Cancel</button></div></dialog>
+<script src="samples.js"></script>
+<script>
+{
+  const STUDY = "__STUDY__";
+  const $ = (id) => document.getElementById(id);
+  const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
+  const words = { lost: 'lost it', ambiguous: 'found several', wrong: 'wrong element' };
+  const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const state = { sample: 'shop', html: '', mine: [] };
+  let quakes = [], lanes = [], auto = [], shown = null, playing = 0;
+
+  const wave = (x, size, seed) => {
+    let d = `M${x} 50`;
+    for (let i = 1; i < 20; i++) {
+      const fade = size > 10 ? Math.exp(-(((i - 7) / 4.2) ** 2)) : 1;
+      d += `L${x + i * 5} ${(50 + (i % 2 ? -1 : 1) * size * fade * (0.65 + 0.35 * Math.abs(Math.sin(seed * 12.9 + i * 78.2)))).toFixed(1)}`;
+    }
+    return d + `L${x + 100} 50`;
+  };
+  const post = (m) => $('stage').contentWindow.postMessage(m, '*');
+  const title = (id) => quakes.find((q) => q.id === id).title;
+  const measure = () => post({ type: 'shake', locators: [...auto, ...state.mine] });
+  const save = () => window.claude?.hot?.snapshot?.(() => state);
+
+  /** upto limits how much of the line is drawn while the shake is playing. */
+  function drawLanes(upto = Infinity) {
+    $('lanes').innerHTML = lanes.map((lane, n) => {
+      const own = n >= auto.length ? ` <button type="button" data-drop="${n - auto.length}" style="min-height:32px;padding:0 9px;font:14px sans-serif">Remove</button>` : '';
+      if (lane.error) return `<div class="lane"><span><code>${esc(lane.code)}</code>${own}</span><small class="bad">${esc(lane.error)}</small></div>`;
+      const ran = lane.results.slice(0, upto === Infinity ? undefined : upto + 1).filter((r) => r.verdict !== 'skipped');
+      const bad = ran.filter((r) => r.verdict !== 'ok');
+      const now = shown && lane.results.find((r) => r.id === shown);
+      let line = bad.length ? `Broke on: ${bad.map((r) => title(r.id).toLowerCase()).join(', ')}` : 'Held through everything';
+      let cls = '';
+      if (now) {
+        line = now.verdict === 'ok' ? 'Still finds it' : now.verdict === 'skipped' ? 'Does not apply here' : `${words[now.verdict][0].toUpperCase()}${words[now.verdict].slice(1)}: ${now.detail}`;
+        cls = words[now.verdict] ? 'bad' : '';
+      }
+      const paths = lane.results.map((r, i) => {
+        const c = `${r.verdict === 'skipped' ? 'none' : r.verdict}${i > upto ? ' off' : ''}${r.id === shown ? ' now' : ''}`;
+        const d = r.verdict === 'skipped' ? `M${i * 100} 50h100` : wave(i * 100, r.verdict === 'ok' ? 3 : 46, n * 3 + i);
+        return `<path class="${c}" d="${d}"><title>${esc(title(r.id))}: ${words[r.verdict] || (r.verdict === 'ok' ? 'held' : 'does not apply')}</title></path>`;
+      }).join('');
+      return `<div class="lane"><span><code>${esc(lane.code)}</code>${own}</span><b>${ran.length - bad.length}/${ran.length}</b><svg viewBox="0 0 ${lane.results.length * 100} 100" preserveAspectRatio="none" aria-hidden="true">${paths}</svg><small class="${cls}">${esc(line)}</small></div>`;
+    }).join('');
+  }
+  function drawQuakes() {
+    const sample = lanes.find((l) => l.results);
+    $('quakes').innerHTML = quakes.filter((q) => !q.optional).map((q) => {
+      const r = sample && sample.results.find((x) => x.id === q.id);
+      return `<button type="button" data-quake="${q.id}" aria-pressed="${q.id === shown}" ${r && r.verdict === 'skipped' ? 'disabled title="Does not apply to this element"' : ''}>${esc(q.title)}</button>`;
+    }).join('');
+  }
+  function show(id) {
+    shown = id;
+    post({ type: 'show', quake: id });
+    const q = quakes.find((x) => x.id === id);
+    $('note').innerHTML = q ? `<b>${esc(q.title)}.</b> ${esc(q.why)}` : 'Pick one change to see it happen, or press Shake to run them all.';
+    drawQuakes();
+  }
+  async function play() {
+    const mark = ++playing;
+    const sample = lanes.find((l) => l.results);
+    if (!sample) return;
+    $('go').textContent = 'Stop';
+    for (let i = 0; i < sample.results.length && mark === playing; i++) {
+      const r = sample.results[i];
+      if (r.verdict !== 'skipped') show(r.id);
+      drawLanes(i);
+      if (!calm && r.verdict !== 'skipped') await new Promise((ok) => setTimeout(ok, 620));
+    }
+    if (mark === playing) stop();
+  }
+  function stop() { playing++; $('go').textContent = 'Shake'; show(null); drawLanes(); }
+
+  function load() {
+    playing++; $('go').textContent = 'Shake'; shown = null;
+    document.querySelectorAll('[data-sample]').forEach((b) => b.setAttribute('aria-pressed', b.dataset.sample === state.sample));
+    $('own').setAttribute('aria-pressed', state.sample === 'own');
+    post({ type: 'load', html: state.sample === 'own' ? state.html : SAMPLES[state.sample].html });
+    save();
+  }
+
+  addEventListener('message', (e) => {
+    if (e.source !== $('stage').contentWindow || !e.data || !e.data.domquake) return;
+    const m = e.data;
+    if (m.type === 'ready') { quakes = m.quakes; drawList(); load(); }
+    if (m.type === 'picked') {
+      playing++; $('go').textContent = 'Shake';
+      auto = m.locators;
+      $('picked').innerHTML = `Ways to find <code>${esc(m.what)}</code>`;
+      shown = null; show(null); measure();
+    }
+    if (m.type === 'empty') { auto = []; lanes = []; drawLanes(); $('picked').textContent = 'Nothing to click on this page'; }
+    if (m.type === 'shaken') { lanes = m.lanes; drawLanes(); drawQuakes(); }
+  });
+  $('go').onclick = () => ($('go').textContent === 'Stop' ? stop() : play());
+  $('quakes').onclick = (e) => {
+    const b = e.target.closest('[data-quake]');
+    if (!b) return;
+    const id = b.dataset.quake === shown ? null : b.dataset.quake;
+    playing++; $('go').textContent = 'Shake';
+    show(id); drawLanes();
+    const again = document.querySelector(`[data-quake="${b.dataset.quake}"]`);
+    if (again) again.focus();
+  };
+  $('samples').innerHTML = Object.entries(SAMPLES).map(([k, v]) => `<button type="button" data-sample="${k}">${v.name}</button>`).join('');
+  $('samples').onclick = (e) => { const b = e.target.closest('[data-sample]'); if (b) { state.sample = b.dataset.sample; state.mine = []; load(); } };
+  $('add').onsubmit = (e) => {
+    e.preventDefault();
+    const v = $('mine').value.trim();
+    if (!v) return;
+    if (![...auto, ...state.mine].includes(v)) state.mine.push(v);
+    $('mine').value = '';
+    stop(); measure(); save();
+  };
+  $('lanes').onclick = (e) => { const b = e.target.closest('[data-drop]'); if (b) { state.mine.splice(+b.dataset.drop, 1); stop(); measure(); save(); } };
+  $('own').onclick = () => { $('html').value = state.html; $('paste').showModal(); };
+  $('cancel').onclick = () => $('paste').close();
+  $('load').onclick = () => { if (!$('html').value.trim()) return; state.html = $('html').value; state.sample = 'own'; state.mine = []; $('paste').close(); load(); };
+  document.querySelectorAll('[data-copy]').forEach((b) => { b.onclick = () => navigator.clipboard.writeText(b.nextElementSibling.textContent).then(() => { b.textContent = 'Copied'; }, () => getSelection().selectAllChildren(b.nextElementSibling)); });
+
+  function drawList() { $('list').innerHTML = quakes.map((q) => `<div><h3>${esc(q.title)}${q.optional ? ' (optional)' : ''}</h3><p>${esc(q.why)}</p></div>`).join(''); }
+  const n = (x) => x.toLocaleString('en');
+  $('studylead').textContent = `This study picked ${n(STUDY.elements)} random links, buttons and fields on ${STUDY.pages} public websites, wrote each locator style for them, and shook the results ${n(STUDY.shakes)} times.`;
+  $('chart').innerHTML = STUDY.styles.map((s) => `<div><span><b>${esc(s.style)}</b>${s.wrong === '0%' ? '' : `<br><span style="color:var(--bad);font-weight:600">${s.wrong} can hit the wrong element</span>`}</span><div class="pair"><span><i style="width:${s.survives}%"></i>${s.survivesText} of page changes</span><span><i style="width:${s.text}%"></i>${s.textText} if all text changes</span></div></div>`).join('');
+
+  const boot = (d) => { if (d && (d.sample === 'own' || SAMPLES[d.sample])) Object.assign(state, d); post({ type: 'hello' }); };
+  window.claude?.hot?.ready ? window.claude.hot.ready((d) => { boot(d); if (quakes.length) load(); }) : boot(window.claude?.hot?.data);
+}
+</script>
+</body>
+</html>
