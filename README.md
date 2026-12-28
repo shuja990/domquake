@@ -22,15 +22,15 @@ $ npx domquake examples/shop.html ".card:nth-child(2) .btn"
 
 The **WRONG** lines matter most. After those changes the locator finds a different button and says nothing, so your test puts the wrong tea in the basket and may still pass.
 
-![The report: each locator is a seismograph line, and spikes show what broke it](docs/report.png)
+![The report: each locator is a seismograph line, and spikes show what broke it](https://raw.githubusercontent.com/shuja990/domquake/main/docs/report.png)
 
 ## Shake your whole test suite
 
 ```bash
-npm install -D github:shuja990/domquake
+npm install -D domquake
 ```
 
-It is not on npm yet, so this installs it from GitHub.
+Or the newest code from GitHub: `npm install -D github:shuja990/domquake`
 
 Wrap your Playwright config:
 
@@ -92,7 +92,7 @@ expect(result.wrong).toBe(0);
 
 Or without installing anything, in the [playground](https://shuja990.github.io/domquake/):
 
-[![The playground: click an element, shake the page, watch the locators](docs/playground.png)](https://shuja990.github.io/domquake/)
+[![The playground: click an element, shake the page, watch the locators](https://raw.githubusercontent.com/shuja990/domquake/main/docs/playground.png)](https://shuja990.github.io/domquake/)
 
 ## The quakes
 
@@ -169,6 +169,6 @@ Tools that repair locators after they break are often called self healing. domqu
 
 ## Contributing
 
-New quakes are very welcome. See [CONTRIBUTING.md](CONTRIBUTING.md).
+New quakes are very welcome. See [CONTRIBUTING.md](https://github.com/shuja990/domquake/blob/main/CONTRIBUTING.md).
 
 MIT licence. The playground includes [ivya](https://github.com/vitest-dev/ivya) (MIT), a fork of Playwright's locator engine.
