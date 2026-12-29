@@ -1,0 +1,83 @@
+{
+  "made": "2026-12-29",
+  "pages": 36,
+  "elements": 510,
+  "byStyle": {
+    "Tag and position (nth)": {
+      "wrongElement": 1648,
+      "sameText": 81,
+      "percent": 5,
+      "withNoTextAtAll": 52
+    },
+    "CSS path from devtools": {
+      "wrongElement": 1009,
+      "sameText": 48,
+      "percent": 5,
+      "withNoTextAtAll": 36
+    },
+    "Absolute XPath": {
+      "wrongElement": 806,
+      "sameText": 57,
+      "percent": 7,
+      "withNoTextAtAll": 44
+    }
+  },
+  "nthByQuake": {
+    "banner": {
+      "wrongElement": 447,
+      "sameText": 21,
+      "percent": 5,
+      "withNoTextAtAll": 10
+    },
+    "sibling": {
+      "wrongElement": 475,
+      "sameText": 1,
+      "percent": 0,
+      "withNoTextAtAll": 1
+    },
+    "reorder": {
+      "wrongElement": 436,
+      "sameText": 29,
+      "percent": 7,
+      "withNoTextAtAll": 21
+    },
+    "new-item": {
+      "wrongElement": 290,
+      "sameText": 30,
+      "percent": 10,
+      "withNoTextAtAll": 20
+    }
+  },
+  "nthByTag": {
+    "a": {
+      "wrongElement": 1423,
+      "sameText": 60,
+      "percent": 4,
+      "withNoTextAtAll": 46
+    },
+    "input": {
+      "wrongElement": 70,
+      "sameText": 6,
+      "percent": 9,
+      "withNoTextAtAll": 6
+    },
+    "button": {
+      "wrongElement": 144,
+      "sameText": 15,
+      "percent": 10,
+      "withNoTextAtAll": 0
+    },
+    "select": {
+      "wrongElement": 10,
+      "sameText": 0,
+      "percent": 0,
+      "withNoTextAtAll": 0
+    },
+    "textarea": {
+      "wrongElement": 1,
+      "sameText": 0,
+      "percent": 0,
+      "withNoTextAtAll": 0
+    }
+  }
+}

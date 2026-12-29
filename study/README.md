@@ -7,6 +7,7 @@ Each script opens public pages, makes a copy, and shakes locators on the copy. T
 | `study.js` | Which locator style survives best? | [table.md](table.md) |
 | `shadow.js` | Is it different inside shadow DOM? | [shadow.md](shadow.md) |
 | `pairs.js` | Do two changes at once break more than each one alone? | [pairs.json](pairs.json) |
+| `same-text.js` | Does the wrong element carry the same text as the right one? | [same-text.json](same-text.json) |
 | `placeholder-alt.js` | How do `getByPlaceholder` and `getByAltText` hold up? | [placeholder-alt.json](placeholder-alt.json) |
 
 ## Two changes at once
@@ -21,3 +22,9 @@ Mostly the failures just add up. We found one exception: when a button with a si
 ## Placeholders and alt text
 
 `getByPlaceholder` survived 98% of the changes and `getByAltText` 99%. Neither ever pointed at a different element. But when all the text on the page was replaced, 1 of 20 placeholders and none of the alt texts survived. The first run had 119 usable alt texts, the second had 120.
+
+## Same text on the wrong element
+
+If a test clicks the wrong button, would its text give that away? Usually, but not when both say the same thing. When `nth` pointed at the wrong element, the text was the same in 5% of the cases, and in 10% when the element was a button. An earlier run gave 5% and 13%; the button figures rest on about 140 cases.
+
+Real tables can be much worse. In a list where every row has a "Remove" button, the text is always the same. Our figure also looks better than it should, because some changes add an element with made-up text, which is always easy to tell apart. Naming the row as well as the button solves it.
