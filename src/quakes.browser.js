@@ -250,6 +250,38 @@ function installDomquake() {
     });
   const peersOf = (item) => [...item.parentNode.children].filter((s) => s !== item && s.localName === item.localName);
 
+  /**
+   * Numbers in ids that count places in the list, not data: row-0, row-1, row-2. They must
+   * start at 0 or 1 and match the order exactly. user-17, user-42 belong to the data.
+   * Attributes that always count places, such as aria-rowindex, may start anywhere.
+   * Returns one Map per item: "attribute|row-#" to { el, attr, parts, number }.
+   */
+  const PLACES = ['data-index', 'data-row-index', 'data-rowindex', 'data-item-index', 'row-index', 'aria-rowindex', 'aria-posinset'];
+  const COUNTED = ['id', ...TEST_ID_ATTRS, ...PLACES];
+  const placeNumbers = (items) => {
+    const found = items.map((item) => {
+      const map = new Map();
+      for (const el of withInside(item)) {
+        for (const attr of COUNTED) {
+          const value = el.getAttribute(attr);
+          for (const m of (value && !looksGenerated(value) ? value : '').matchAll(/\d+(?![a-z0-9])/gi)) {
+            const parts = [value.slice(0, m.index), value.slice(m.index + m[0].length)];
+            const key = `${attr}|${parts.join('#')}`;
+            map.set(key, map.has(key) ? null : { el, attr, parts, number: m[0] }); // null: used twice, so not a place
+          }
+        }
+      }
+      return map;
+    });
+    for (const key of [...found[0].keys()]) {
+      const first = found[0].get(key) && Number(found[0].get(key).number);
+      const counts = (first === 0 || first === 1 || PLACES.includes(key.split('|')[0])) && found.every((m, i) => m.get(key) && Number(m.get(key).number) === first + i);
+      if (!counts) found.forEach((m) => m.delete(key));
+    }
+    found.forEach((m) => { for (const key of m.keys()) if (!found[0].has(key)) m.delete(key); });
+    return found;
+  };
+
   // ---------------------------------------------------------------- quakes
   // run() returns a short sentence on what changed, or false when it does not apply here.
   const quakes = [
@@ -422,6 +454,42 @@ function installDomquake() {
           return `${name(el)} moved to the ${last ? 'start' : 'end'} of its group`;
         }
         return false;
+      },
+    },
+    {
+      id: 'reused-row',
+      group: 'Neighbours',
+      title: 'Reused row',
+      why: 'The list keeps its rows and puts other data in them, as long scrolling lists do. An id like row-3 stays in third place and now belongs to someone else.',
+      run(t) {
+        const item = itemOf(t);
+        if (!item || item.closest('thead, nav, [role=navigation], [role=menubar], [role=tablist]')) return false;
+        const list = () => [...item.parentNode.children].filter((s) => s.localName === item.localName);
+        const before = list();
+        if (before.length < 3) return false;
+        const places = placeNumbers(before);
+        if (!places[0].size) return false; // without such numbers this is the same as a new order
+        // The target keeps its data. The numbers stay where they were.
+        const last = before[before.length - 1] === item;
+        move(item, item.parentNode, last ? before[0] : before[before.length - 1].nextSibling);
+        let example = '';
+        list().forEach((row, place) => {
+          const ids = new Map();
+          for (const [key, { el, attr, parts }] of places[before.indexOf(row)]) {
+            const old = el.getAttribute(attr);
+            const next = parts.join(places[place].get(key).number);
+            if (attr === 'id') ids.set(old, next);
+            if (row === item && !example) example = `${attr} "${old}"`;
+            setAttr(el, attr, next);
+          }
+          for (const el of ids.size ? withInside(row) : []) {
+            for (const ref of REFS) {
+              const v = el.getAttribute(ref);
+              if (v) setAttr(el, ref, v.replace(/\S+/g, (id) => ids.get(id) || id));
+            }
+          }
+        });
+        return `The data moved to another row, and ${example} stayed where it was`;
       },
     },
     {

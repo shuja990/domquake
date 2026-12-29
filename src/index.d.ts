@@ -1,7 +1,7 @@
 import type { Locator, PlaywrightTestConfig } from '@playwright/test';
 
 export type QuakeId =
-  | 'restyle' | 'rebuild' | 'wrap' | 'shell' | 'retag' | 'banner' | 'widget' | 'sibling' | 'similar' | 'reorder'
+  | 'restyle' | 'rebuild' | 'wrap' | 'shell' | 'retag' | 'banner' | 'widget' | 'sibling' | 'similar' | 'reorder' | 'reused-row'
   | 'new-item' | 'hidden-copy' | 'icon' | 'recase' | 'reword' | 'move-urls' | 'translate';
 
 export type Verdict = 'ok' | 'lost' | 'ambiguous' | 'wrong' | 'skipped';

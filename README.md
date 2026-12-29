@@ -6,7 +6,7 @@
 
 Your tests pass today. Next week someone adds a banner, renames a CSS class or sorts a list differently, and ten tests go red. Or worse: they stay green while clicking the wrong button.
 
-domquake finds those locators before that happens. It takes a copy of your page, makes 16 small changes that developers make all the time, and checks after each one whether your locator still finds the same element.
+domquake finds those locators before that happens. It takes a copy of your page, makes 17 small changes that developers make all the time, and checks after each one whether your locator still finds the same element.
 
 ```text
 $ npx domquake examples/shop.html ".card:nth-child(2) .btn"
@@ -110,6 +110,7 @@ One rule decides what counts as a fair change: **a person who could find the ele
 | `sibling` | **New neighbour.** A new element of the same kind is added just before this one. |
 | `similar` | **Similar name.** Something with a longer, similar name appears next to it: "Save" gets company from "Save settings". |
 | `reorder` | **New order.** The same things are shown in a different order. |
+| `reused-row` | **Reused row.** The list keeps its rows and puts other data in them, as long scrolling lists do. An id like `row-3` now belongs to someone else. Only runs when the rows have such numbers. |
 | `new-item` | **One more item.** The list or table this belongs to gets a new entry at the top, as real data does. |
 | `hidden-copy` | **Hidden mobile copy.** The header, menu or sidebar is rendered twice: once for desktop, once hidden for mobile. |
 | `icon` | **Icon added.** The text gets an icon next to it, so it moves into its own `<span>`. |
@@ -164,7 +165,7 @@ Your app and your data are never touched. Values in password and hidden fields a
 ## Good to know
 
 - **A broken quake is not always a mistake.** If a test is about sort order, `.first()` is right, and it should break when the order changes.
-- **Test ids are treated as a promise.** domquake never renames `data-testid` or ids that a person wrote, only the ones that look machine made.
+- **Test ids are treated as a promise.** domquake never renames `data-testid` or ids that a person wrote, only the ones that look machine made. The one exception is a number that counts rows, like `row-3`: it stays in place while the data moves.
 - **Not covered yet:** elements inside iframes, closed shadow roots, and text that comes from CSS (`::before`). Locators that match several elements on purpose, such as `toHaveCount(3)`, are left out.
 - **It tests locators, not timing.** Flaky waits are a different problem.
 - Tested with Playwright 1.40, 1.63 and 1.66 on Chromium. It reads a few Playwright internals, so please report any version that does not work.

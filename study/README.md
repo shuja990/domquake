@@ -1,6 +1,6 @@
 # The studies
 
-Each script opens public pages, makes a copy, and shakes locators on the copy. The websites change, so your numbers will differ a little from ours.
+Each script opens public pages, makes a copy, and shakes locators on the copy. The websites change, so your numbers will differ a little from ours. All the results here were made with the first 16 quakes, before `reused-row` was added. That one only runs on lists with numbered rows. We found none among the links, buttons and fields on the pages in `pages.txt`.
 
 | Script | Question | Results |
 |---|---|---|

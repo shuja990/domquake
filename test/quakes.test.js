@@ -6,6 +6,8 @@ const path = require('path');
 const { useBrowser } = require('./helpers.js');
 
 const SHOP = fs.readFileSync(path.join(__dirname, '../examples/shop.html'), 'utf8');
+const ROWS = `<ul>${['Ann', 'Bob', 'Cy'].map((n, i) => `<li data-testid="row-${i}">${n}
+  <label for="pick-${i}">Pick ${n}</label><input type="checkbox" id="pick-${i}"><button id="del-${i}">Delete</button></li>`).join('')}</ul>`;
 const CASES = [
   // quake, html, locator, expected verdict
   ['restyle', '<button class="btn save">Save</button>', (p) => p.locator('.save'), 'lost'],
@@ -59,6 +61,17 @@ const CASES = [
     (p) => p.getByRole('row', { name: 'Bob' }).getByRole('button'), 'ok'],
 
   // Only one row in the test data today: the classic trap.
+  ['reused-row', ROWS, (p) => p.getByTestId('row-1').getByRole('button'), 'wrong'],
+  ['reused-row', ROWS, (p) => p.getByTestId('row-2').getByRole('button'), 'wrong'],
+  ['reused-row', ROWS, (p) => p.locator('#del-0'), 'wrong'],
+  ['reused-row', ROWS, (p) => p.getByRole('listitem').filter({ hasText: 'Bob' }).getByRole('button'), 'ok'],
+  ['reused-row', ROWS, (p) => p.getByLabel('Pick Bob'), 'ok'], // label and field are renumbered together
+  ['reused-row', '<div>' + [40, 41, 42].map((n) => `<div role="row" aria-rowindex="${n}">Item ${n}</div>`).join('') + '</div>', (p) => p.locator('[aria-rowindex="41"]'), 'wrong'],
+  ['reused-row', '<ul><li id="mw1Q">Ann</li><li id="mw2Q">Bob</li><li id="mw3Q">Cy</li></ul>', (p) => p.locator('#mw2Q'), 'skipped'], // machine made
+  // These numbers belong to the data, so they move with it: that is the reorder quake.
+  ['reused-row', '<ul><li id="user-17">Ann</li><li id="user-42">Bob</li><li id="user-43">Cy</li></ul>', (p) => p.locator('#user-42'), 'skipped'],
+  ['reused-row', '<ul><li>Ann</li><li>Bob</li><li>Cy</li></ul>', (p) => p.getByText('Bob'), 'skipped'],
+
   ['new-item', '<ul><li>Ann <button>Delete</button></li></ul>', (p) => p.getByRole('button', { name: 'Delete' }), 'ambiguous'],
   ['new-item', '<ul><li>Ann <button>Delete</button></li></ul>', (p) => p.getByRole('listitem').filter({ hasText: 'Ann' }).getByRole('button'), 'ok'],
   ['new-item', '<ul><li>Ann</li><li>Bob</li></ul>', (p) => p.getByRole('listitem').first(), 'wrong'],
@@ -107,8 +120,8 @@ describe('each quake gives the right verdict', () => {
 
 describe('putting the page back', () => {
   const { lab } = useBrowser();
-  test('every quake on every element can be undone exactly', async () => {
-    const l = await lab(SHOP);
+  for (const [what, html] of [['the shop', SHOP], ['numbered rows', ROWS]]) test(`every quake on every element of ${what} can be undone exactly`, async () => {
+    const l = await lab(html);
     const bad = await l.page.evaluate(() => {
       const dq = window.__domquake;
       const before = document.documentElement.outerHTML;
