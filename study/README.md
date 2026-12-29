@@ -1,0 +1,23 @@
+# The studies
+
+Each script opens public pages, makes a copy, and shakes locators on the copy. The websites change, so your numbers will differ a little from ours.
+
+| Script | Question | Results |
+|---|---|---|
+| `study.js` | Which locator style survives best? | [table.md](table.md) |
+| `shadow.js` | Is it different inside shadow DOM? | [shadow.md](shadow.md) |
+| `pairs.js` | Do two changes at once break more than each one alone? | [pairs.json](pairs.json) |
+| `placeholder-alt.js` | How do `getByPlaceholder` and `getByAltText` hold up? | [placeholder-alt.json](placeholder-alt.json) |
+
+## Two changes at once
+
+Mostly the failures just add up. We found one exception: when a button with a similar name appeared and the list was also reordered, `nth` sometimes survived each change alone but pointed at the wrong element after both.
+
+| Run | Elements | Checks | Broke with both | Broke with either one alone |
+|---|---|---|---|---|
+| First, quoted in the article's comments | 147 | 64,496 | 44.5% | 44.6% |
+| Second, saved in `pairs.json` | 147 | 65,266 | 43.8% | 44.0% |
+
+## Placeholders and alt text
+
+`getByPlaceholder` survived 98% of the changes and `getByAltText` 99%. Neither ever pointed at a different element. But when all the text on the page was replaced, 1 of 20 placeholders and none of the alt texts survived. The first run had 119 usable alt texts, the second had 120.

@@ -51,6 +51,25 @@ describe('the page copy', () => {
     await p.close();
   });
 
+  test('two quakes can be stacked and are both undone', async () => {
+    const l = await lab('<main><button class="css-1a2b3c">Go</button></main>');
+    const run = (id, options) => l.page.evaluate(([i, o]) => window.__domquake.apply(i, o).applied, [id, options]);
+    const html = () => l.page.evaluate(() => document.body.innerHTML);
+    await l.page.evaluate(() => window.__domquake.setTarget(document.querySelector('button')));
+    const before = await html();
+    assert.ok(await run('rebuild'));
+    const one = await html();
+    assert.ok(await run('banner', { onTop: true }));
+    const two = await html();
+    assert.notEqual(two, one);
+    // A second change that does not fit must leave the first one in place.
+    assert.equal(await run('new-item', { onTop: true }), false);
+    assert.equal(await html(), two);
+    await l.page.evaluate(() => window.__domquake.undo());
+    assert.equal(await html(), before);
+    await l.close();
+  });
+
   test('slotted elements survive an extra wrapper', async () => {
     const p = await page('<my-bar><button slot="end">Go</button></my-bar>');
     await p.evaluate(() => { document.querySelector('my-bar').attachShadow({ mode: 'open' }).innerHTML = '<div><slot name="end"></slot></div>'; });

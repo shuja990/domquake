@@ -1,0 +1,79 @@
+{
+  "made": "2026-12-29",
+  "pages": 37,
+  "elements": 147,
+  "all": {
+    "checks": 65266,
+    "brokenByBoth": 43.8,
+    "brokenByEitherAlone": 44,
+    "brokeOnlyTogether": 21,
+    "pairs": {
+      "Tag and position (nth): similar + reorder": 21
+    }
+  },
+  "byStyle": {
+    "CSS path from devtools": {
+      "checks": 12472,
+      "brokenByBoth": 53.9,
+      "brokenByEitherAlone": 54.5,
+      "brokeOnlyTogether": 0
+    },
+    "Tag and position (nth)": {
+      "checks": 12563,
+      "brokenByBoth": 47.3,
+      "brokenByEitherAlone": 47.5,
+      "brokeOnlyTogether": 21,
+      "pairs": {
+        "Tag and position (nth): similar + reorder": 21
+      }
+    },
+    "Element id": {
+      "checks": 1361,
+      "brokenByBoth": 1.6,
+      "brokenByEitherAlone": 1.6,
+      "brokeOnlyTogether": 0
+    },
+    "getByLabel": {
+      "checks": 440,
+      "brokenByBoth": 17,
+      "brokenByEitherAlone": 17,
+      "brokeOnlyTogether": 0
+    },
+    "Absolute XPath": {
+      "checks": 12563,
+      "brokenByBoth": 72.6,
+      "brokenByEitherAlone": 72.6,
+      "brokeOnlyTogether": 0
+    },
+    "getByRole with exact name": {
+      "checks": 8451,
+      "brokenByBoth": 27,
+      "brokenByEitherAlone": 27,
+      "brokeOnlyTogether": 0
+    },
+    "XPath by exact text": {
+      "checks": 4752,
+      "brokenByBoth": 43.5,
+      "brokenByEitherAlone": 43.5,
+      "brokeOnlyTogether": 0
+    },
+    "getByRole with name": {
+      "checks": 7765,
+      "brokenByBoth": 13.6,
+      "brokenByEitherAlone": 13.6,
+      "brokeOnlyTogether": 0
+    },
+    "CSS class": {
+      "checks": 1235,
+      "brokenByBoth": 48.6,
+      "brokenByEitherAlone": 48.6,
+      "brokeOnlyTogether": 0
+    },
+    "getByText": {
+      "checks": 3664,
+      "brokenByBoth": 19.5,
+      "brokenByEitherAlone": 19.5,
+      "brokeOnlyTogether": 0
+    }
+  }
+}

@@ -53,8 +53,8 @@ function installDomquake() {
     }
     return fresh;
   };
-  const undo = () => {
-    while (journal.length) journal.pop()();
+  const undo = (mark = 0) => {
+    while (journal.length > mark) journal.pop()();
   };
 
   // ---------------------------------------------------------------- helpers
@@ -678,20 +678,22 @@ function installDomquake() {
     list: () => quakes.map(({ id, group, title, why, optional }) => ({ id, group, title, why, optional: !!optional })),
     setTarget(el) { undo(); state.target = el; },
     get target() { return state.target; },
-    apply(id) {
-      undo();
+    /** Apply one quake to the original page, or on top of the last one with { onTop: true }. */
+    apply(id, { onTop = false } = {}) {
+      if (!onTop) undo();
+      const mark = journal.length;
       const quake = quakes.find((q) => q.id === id);
       let note = false;
       try {
         note = quake.run(state.target);
       } catch (e) {
-        undo();
+        undo(mark);
         return { applied: false, error: String(e && e.message || e) };
       }
-      if (!note) { undo(); return { applied: false }; }
+      if (!note) { undo(mark); return { applied: false }; }
       return { applied: true, note };
     },
-    undo, judge, candidates, describe, looksGenerated,
+    undo: () => undo(), judge, candidates, describe, looksGenerated,
   };
   return api;
 }

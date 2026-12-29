@@ -151,6 +151,8 @@ Run it yourself with `npm run study`. The websites change, so your numbers will 
 
 A second study compared 240 elements inside open shadow roots with 223 ordinary ones, on 18 sites built with web components ([full table](https://github.com/shuja990/domquake/blob/main/study/shadow.md)). `getByRole` with a name survived 93% of the changes in both places. Absolute XPath could not reach a single element inside, and a CSS path copied from devtools found the right one only 20% of the time. Run it with `node study/shadow.js`.
 
+There are two smaller studies as well, on two changes at once and on placeholders and alt text. See [all the studies](https://github.com/shuja990/domquake/blob/main/study/README.md).
+
 ## How it works
 
 1. While your tests run, domquake notes each locator just before it is used and copies the page as plain data.

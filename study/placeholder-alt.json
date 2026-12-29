@@ -1,0 +1,22 @@
+{
+  "made": "2026-12-29",
+  "pagesOpened": 38,
+  "getByPlaceholder": {
+    "tried": 27,
+    "uniqueToBeginWith": 20,
+    "sites": 13,
+    "shakes": 248,
+    "survives": 98,
+    "canHitWrongElement": 0,
+    "afterAllTextReplaced": "1 of 20"
+  },
+  "getByAltText": {
+    "tried": 159,
+    "uniqueToBeginWith": 120,
+    "sites": 22,
+    "shakes": 1509,
+    "survives": 99,
+    "canHitWrongElement": 0,
+    "afterAllTextReplaced": "0 of 120"
+  }
+}
