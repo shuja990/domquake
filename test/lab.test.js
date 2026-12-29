@@ -39,6 +39,18 @@ describe('the page copy', () => {
     await p.close();
   });
 
+  test('a component button whose text comes through a slot', async () => {
+    const p = await page('<ul><li>Jonas <my-b>Remove</my-b></li><li>Amara <my-b>Remove</my-b></li></ul><my-b>Save</my-b>');
+    await p.evaluate(() => { for (const b of document.querySelectorAll('my-b')) b.attachShadow({ mode: 'open' }).innerHTML = '<button class="b"><slot></slot></button>'; });
+    const save = await shake(p.getByRole('button', { name: 'Save' }), { quakes: ['reword', 'recase', 'similar', 'translate'] });
+    assert.deepEqual(save.results.map((q) => q.verdict), ['ambiguous', 'ok', 'ok', 'lost']);
+    // The new row must bring its own component button, or counting would look safe.
+    const nth = await shake(p.locator('my-b button').nth(1));
+    assert.equal(nth.results.find((q) => q.id === 'new-item').verdict, 'wrong');
+    assert.equal(nth.better.code, "getByRole('listitem').filter({ hasText: 'Amara' }).getByRole('button', { name: 'Remove' })");
+    await p.close();
+  });
+
   test('slotted elements survive an extra wrapper', async () => {
     const p = await page('<my-bar><button slot="end">Go</button></my-bar>');
     await p.evaluate(() => { document.querySelector('my-bar').attachShadow({ mode: 'open' }).innerHTML = '<div><slot name="end"></slot></div>'; });

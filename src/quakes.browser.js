@@ -137,15 +137,26 @@ function installDomquake() {
     return map;
   };
 
+  /**
+   * The text a person sees in this element. In a web component the words often sit outside
+   * the shadow root and are shown through a <slot>, so follow slots and open shadow roots.
+   */
   const textNodes = (el) => {
     const out = [];
-    const walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
-    while (walker.nextNode()) {
-      const p = walker.currentNode.parentElement;
-      if (walker.currentNode.data.trim() && !p.closest('script,style,noscript,template')) out.push(walker.currentNode);
-    }
+    const walk = (node) => {
+      if (node.nodeType === 3) { if (node.data.trim()) out.push(node); return; }
+      if (node.nodeType !== 1 || isTag(node, 'script', 'style', 'noscript', 'template')) return;
+      const slotted = isTag(node, 'slot') ? node.assignedNodes() : [];
+      for (const child of slotted.length ? slotted : (node.shadowRoot || node).childNodes) walk(child);
+    };
+    if (!el.closest('script,style,noscript,template')) walk(el);
     return out;
   };
+  /** All text on the page, shown or not, shadow roots included. */
+  const everyText = () => [document.body, ...all()].filter((el) => !isTag(el, 'script', 'style', 'noscript', 'template'))
+    .flatMap((el) => [...el.childNodes, ...(el.shadowRoot ? el.shadowRoot.childNodes : [])])
+    .filter((n) => n.nodeType === 3 && n.data.trim());
+  const textOf = (el) => squash(textNodes(el).map((n) => n.data).join(''));
 
   const rootOf = (el) => el.getRootNode();
   const isField = (el) => isTag(el, 'input', 'select', 'textarea') && !/^(submit|button|reset|image)$/.test(el.type || '');
@@ -160,7 +171,7 @@ function installDomquake() {
     const text = (e) => {
       const nodes = textNodes(e);
       const node = nodes[nodes.length - 1];
-      if (nodes.length && squash(e.textContent).length <= 80) out.push({ get: () => node.data, set: (s) => setText(node, s) });
+      if (nodes.length && textOf(e).length <= 80) out.push({ get: () => node.data, set: (s) => setText(node, s) });
     };
     attr(el, 'aria-label');
     for (const id of (el.getAttribute('aria-labelledby') || '').split(/\s+/).filter(Boolean)) {
@@ -193,8 +204,25 @@ function installDomquake() {
     return first;
   };
 
+  const withInside = (el) => [el, ...(el.shadowRoot ? everyElement(el.shadowRoot) : []), ...everyElement(el)];
+
+  /** cloneNode leaves shadow roots out, so a copied row would lose its component buttons. */
+  const copyOf = (el) => {
+    const copy = el.cloneNode(true);
+    const fill = (from, to) => {
+      if (from.shadowRoot && !to.shadowRoot) {
+        const root = to.attachShadow({ mode: 'open' });
+        for (const child of from.shadowRoot.childNodes) root.append(child.cloneNode(true));
+        [...from.shadowRoot.children].forEach((child, i) => fill(child, root.children[i]));
+      }
+      [...from.children].forEach((child, i) => fill(child, to.children[i]));
+    };
+    fill(el, copy);
+    return copy;
+  };
+
   const stripIdentity = (clone) => {
-    for (const el of [clone, ...clone.querySelectorAll('*')]) {
+    for (const el of withInside(clone)) {
       el.removeAttribute('id');
       el.removeAttribute('for');
     }
@@ -406,21 +434,23 @@ function installDomquake() {
         if (!item || !item.parentElement) return false;
         if (item.closest('thead, nav, [role=navigation], [role=menubar], [role=tablist]')) return false; // not data
         const peers = peersOf(item);
-        const clone = stripIdentity(item.cloneNode(true));
+        const clone = stripIdentity(copyOf(item));
         // Text shared by all items ("Add to cart") stays. Text unique to this item is new data.
         const controls = 'button, label, [role=button], a.button, a.btn, summary';
-        const shared = (s) => peers.length > 0 && peers.every((p) => squash(p.textContent).includes(s));
+        const shared = (s) => peers.length > 0 && peers.every((p) => textOf(p).includes(s));
         let counter = 0;
         for (const node of textNodes(clone)) {
-          const inControl = node.parentElement !== clone && node.parentElement.closest(controls);
+          const slot = node.assignedSlot || (node.parentElement && node.parentElement.assignedSlot);
+          const inControl = (slot && slot.closest(controls)) ||
+            (node.parentElement && node.parentElement !== clone && node.parentElement.closest(controls));
           if (inControl && !peers.length) continue;
           if (shared(squash(node.data))) continue;
           setTextRaw(node, `Fresh entry ${++counter}`);
         }
         const sharedAttr = (el, a) => peers.length === 0
           ? el.matches(controls)
-          : peers.every((p) => [p, ...p.querySelectorAll('*')].some((x) => x.getAttribute(a) === el.getAttribute(a)));
-        for (const el of [clone, ...clone.querySelectorAll('*')]) {
+          : peers.every((p) => withInside(p).some((x) => x.getAttribute(a) === el.getAttribute(a)));
+        for (const el of withInside(clone)) {
           for (const a of [...TEST_ID_ATTRS, 'href', 'src', 'alt', 'title', 'aria-label', 'name', 'value', 'placeholder', 'data-id', 'data-key']) {
             if (!el.hasAttribute(a) || sharedAttr(el, a)) continue;
             if (peers.length === 0 && ['name', 'placeholder'].includes(a)) continue;
@@ -445,7 +475,7 @@ function installDomquake() {
         if (!host) return false;
         const box = document.createElement('div');
         box.setAttribute('style', 'display:none');
-        box.appendChild(stripIdentity(host.cloneNode(true)));
+        box.appendChild(stripIdentity(copyOf(host)));
         insert(host.parentNode, box, host);
         return `A hidden second ${name(host)} sits before the visible one`;
       },
@@ -525,7 +555,7 @@ function installDomquake() {
       run() {
         const swap = (s) => s.replace(/[a-z]/gi, (c) => String.fromCharCode((c.toLowerCase().charCodeAt(0) - 97 + 13) % 26 + (c < 'a' ? 65 : 97)));
         let n = 0;
-        for (const node of textNodes(document.body)) { setText(node, swap(node.data)); n++; }
+        for (const node of everyText()) { setText(node, swap(node.data)); n++; }
         for (const el of all()) for (const a of ['aria-label', 'placeholder', 'title', 'alt']) if (el.getAttribute(a)) { setAttr(el, a, swap(el.getAttribute(a))); n++; }
         return n ? 'All visible text replaced' : false;
       },
@@ -535,7 +565,7 @@ function installDomquake() {
   function setTextRaw(node, value) { node.data = value; } // for clones, which are removed as a whole
 
   // ---------------------------------------------------------------- judge
-  const sameText = (a, b) => squash(a.textContent) === squash(b.textContent);
+  const sameText = (a, b) => textOf(a) === textOf(b);
   const contains = (outer, inner) => ancestors(inner).includes(outer);
 
   /** Compare what a locator found with the element it was meant to find. */
@@ -546,7 +576,7 @@ function installDomquake() {
     const el = found[0];
     if (el === t) return { verdict: 'ok' };
     // Same words, one level further in (the <span> inside the button): a click still lands.
-    if (contains(t, el) && squash(t.textContent) && sameText(t, el)) return { verdict: 'ok' };
+    if (contains(t, el) && textOf(t) && sameText(t, el)) return { verdict: 'ok' };
     if (contains(el, t)) return { verdict: 'lost', detail: `finds the ${name(el)} around it, not the element` };
     const visible = (e) => e.getClientRects().length > 0;
     if (visible(t) && !visible(el)) return { verdict: 'lost', detail: `finds a hidden element: ${describe(el)}` };
@@ -623,7 +653,8 @@ function installDomquake() {
       }
       if (['listitem', 'row', 'article'].includes(aRole)) {
         const headline = a.querySelector('h1,h2,h3,h4,h5,h6,th,strong,b,a,td');
-        const plain = textNodes(a).find((n) => !t.contains(n) && !(n.parentElement !== a && n.parentElement.closest('button')));
+        const own = new Set(textNodes(t));
+        const plain = textNodes(a).find((n) => !own.has(n) && !t.contains(n) && n.parentElement && !(n.parentElement !== a && n.parentElement.closest('button')));
         const key = headline && !headline.contains(t) && !t.contains(headline) && squash(headline.textContent) || (plain ? squash(plain.data) : '');
         if (key && key.length <= 60) scopes.push([['getByRole', aRole], ['filter', { hasText: key }]]);
       }

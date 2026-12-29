@@ -1,0 +1,19 @@
+# Public pages with links, buttons or fields inside open shadow roots. One page per site.
+https://opensource.adobe.com/spectrum-web-components/components/button/
+https://nordhealth.design/components/button/
+https://ux.redhat.com/elements/button/
+https://webawesome.com/docs/components/button
+https://shoelace.style/components/button
+https://material-web.dev/components/button/
+https://designsystem.porsche.com/v3/
+https://www.ibm.com/products
+https://archive.org/details/texts
+https://design.va.gov/components/button/
+https://developers.arcgis.com/calcite-design-system/components/button/
+https://shop.polymer-project.org/
+https://developer.mozilla.org/en-US/docs/Web/HTML
+https://lit.dev/playground/
+https://auro.alaskaair.com/components/auro/button
+https://lion.js.org/
+https://www.va.gov/
+https://web-components.carbondesignsystem.com/

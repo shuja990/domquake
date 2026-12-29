@@ -1,0 +1,233 @@
+{
+  "made": "2026-12-29",
+  "pages": [
+    {
+      "url": "https://opensource.adobe.com/spectrum-web-components/components/button/",
+      "inside": 800,
+      "outside": 2
+    },
+    {
+      "url": "https://shoelace.style/components/button",
+      "inside": 62,
+      "outside": 201
+    },
+    {
+      "url": "https://nordhealth.design/components/button/",
+      "inside": 224,
+      "outside": 78
+    },
+    {
+      "url": "https://webawesome.com/docs/components/button",
+      "inside": 109,
+      "outside": 233
+    },
+    {
+      "url": "https://ux.redhat.com/elements/button/",
+      "inside": 164,
+      "outside": 22
+    },
+    {
+      "url": "https://material-web.dev/components/button/",
+      "inside": 64,
+      "outside": 89
+    },
+    {
+      "url": "https://archive.org/details/texts",
+      "inside": 26,
+      "outside": 0
+    },
+    {
+      "url": "https://designsystem.porsche.com/v3/",
+      "inside": 44,
+      "outside": 18
+    },
+    {
+      "url": "https://shop.polymer-project.org/",
+      "inside": 15,
+      "outside": 0
+    },
+    {
+      "url": "https://lit.dev/playground/",
+      "inside": 13,
+      "outside": 47
+    },
+    {
+      "url": "https://developer.mozilla.org/en-US/docs/Web/HTML",
+      "inside": 15,
+      "outside": 382
+    },
+    {
+      "url": "https://www.ibm.com/products",
+      "inside": 42,
+      "outside": 58
+    },
+    {
+      "url": "https://design.va.gov/components/button/",
+      "inside": 25,
+      "outside": 137
+    },
+    {
+      "url": "https://lion.js.org/",
+      "inside": 6,
+      "outside": 11
+    },
+    {
+      "url": "https://developers.arcgis.com/calcite-design-system/components/button/",
+      "inside": 17,
+      "outside": 219
+    },
+    {
+      "url": "https://auro.alaskaair.com/components/auro/button",
+      "inside": 7,
+      "outside": 75
+    },
+    {
+      "url": "https://www.va.gov/",
+      "inside": 14,
+      "outside": 69
+    },
+    {
+      "url": "https://web-components.carbondesignsystem.com/",
+      "inside": 5,
+      "outside": 117
+    }
+  ],
+  "inside": {
+    "elements": 240,
+    "sites": 18,
+    "styles": {
+      "getByRole with name": {
+        "locators": 108,
+        "sites": 16,
+        "works": 45,
+        "shakes": 1390,
+        "survives": 93,
+        "wrong": 0,
+        "textReplaced": 0
+      },
+      "getByRole with exact name": {
+        "locators": 121,
+        "sites": 16,
+        "works": 50,
+        "shakes": 1560,
+        "survives": 84,
+        "wrong": 0,
+        "textReplaced": 0
+      },
+      "Element id": {
+        "locators": 18,
+        "sites": 5,
+        "works": 8,
+        "shakes": 221,
+        "survives": 95,
+        "wrong": 0,
+        "textReplaced": 100
+      },
+      "CSS class": {
+        "locators": 34,
+        "sites": 7,
+        "works": 14,
+        "shakes": 427,
+        "survives": 70,
+        "wrong": 0,
+        "textReplaced": 100
+      },
+      "Tag and position (nth)": {
+        "locators": 240,
+        "sites": 18,
+        "works": 100,
+        "shakes": 3013,
+        "survives": 66,
+        "wrong": 100,
+        "textReplaced": 100
+      },
+      "CSS path from devtools": {
+        "locators": 48,
+        "sites": 10,
+        "works": 20,
+        "shakes": 618,
+        "survives": 73,
+        "wrong": 83,
+        "textReplaced": 100
+      },
+      "Absolute XPath": {
+        "locators": 0,
+        "sites": 0,
+        "works": 0,
+        "shakes": 0,
+        "survives": null,
+        "wrong": null,
+        "textReplaced": null
+      }
+    }
+  },
+  "outside": {
+    "elements": 223,
+    "sites": 16,
+    "styles": {
+      "getByRole with name": {
+        "locators": 135,
+        "sites": 16,
+        "works": 61,
+        "shakes": 1870,
+        "survives": 93,
+        "wrong": 0,
+        "textReplaced": 0
+      },
+      "getByRole with exact name": {
+        "locators": 148,
+        "sites": 15,
+        "works": 66,
+        "shakes": 2054,
+        "survives": 86,
+        "wrong": 0,
+        "textReplaced": 0
+      },
+      "Element id": {
+        "locators": 26,
+        "sites": 6,
+        "works": 12,
+        "shakes": 327,
+        "survives": 100,
+        "wrong": 0,
+        "textReplaced": 100
+      },
+      "CSS class": {
+        "locators": 14,
+        "sites": 9,
+        "works": 6,
+        "shakes": 184,
+        "survives": 72,
+        "wrong": 0,
+        "textReplaced": 100
+      },
+      "Tag and position (nth)": {
+        "locators": 223,
+        "sites": 16,
+        "works": 100,
+        "shakes": 2994,
+        "survives": 72,
+        "wrong": 100,
+        "textReplaced": 100
+      },
+      "CSS path from devtools": {
+        "locators": 221,
+        "sites": 16,
+        "works": 99,
+        "shakes": 2971,
+        "survives": 70,
+        "wrong": 83,
+        "textReplaced": 100
+      },
+      "Absolute XPath": {
+        "locators": 223,
+        "sites": 16,
+        "works": 100,
+        "shakes": 2994,
+        "survives": 53,
+        "wrong": 83,
+        "textReplaced": 100
+      }
+    }
+  }
+}
