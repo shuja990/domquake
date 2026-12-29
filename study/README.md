@@ -1,6 +1,6 @@
 # The studies
 
-Each script opens public pages, makes a copy, and shakes locators on the copy. The websites change, so your numbers will differ a little from ours. All the results here were made with the first 16 quakes, before `reused-row` was added. That one only runs on lists with numbered rows. We found none among the links, buttons and fields on the pages in `pages.txt`.
+Each script opens public pages, makes a copy, and shakes locators on the copy. The websites change, so your numbers will differ a little from ours. All the results here were made with the first 16 quakes, before `reused-row` was added. That one only runs on lists with numbered rows. On the pages in `pages.txt` it applied to 3 of 5,213 links, buttons and fields, all of them numbered footnotes on Wikipedia.
 
 | Script | Question | Results |
 |---|---|---|
