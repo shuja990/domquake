@@ -1,6 +1,6 @@
 {
   "name": "domquake",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Shake your page and see which Playwright locators fall over. Stress tests locators against realistic UI changes, before those changes happen.",
   "keywords": [
     "playwright",
