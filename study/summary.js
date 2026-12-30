@@ -28,3 +28,22 @@ fs.writeFileSync(path.join(__dirname, 'summary.json'), JSON.stringify({
 console.log(`\n${pages.length} pages, ${pages.reduce((n, p) => n + p.elements, 0)} elements, ${table.reduce((n, s) => n + s.unique, 0)} locators, ${table.reduce((n, s) => n + s.ran, 0)} shakes\n`);
 console.log('| Locator style | Survives | Never broke | Can hit wrong element | All text replaced | Unique to begin with | Locators |\n|---|---|---|---|---|---|---|');
 for (const s of table) console.log(`| ${s.style} | ${pct(s.ok, s.ran)} | ${pct(s.perfect, s.unique)} | ${pct(s.wrongLocators, s.unique)} | ${pct(s.textOk, s.textRan)} | ${pct(s.unique, s.tried)} | ${s.unique} |`);
+
+// The same results, seen from the other side: which change breaks the most locators?
+const named = 'getByRole with name';
+const quakes = {};
+const kept = new Set(table.map((s) => s.style));
+for (const r of rows.filter((x) => x.state === 'ok' && kept.has(x.style))) {
+  for (const [id, verdict] of Object.entries(r.results)) {
+    if (id === 'translate') continue;
+    const q = (quakes[id] ||= { id, ran: 0, broke: 0, wrong: 0, namedRan: 0, namedBroke: 0 });
+    q.ran++;
+    if (verdict !== 'ok') q.broke++;
+    if (verdict === 'wrong') q.wrong++;
+    if (r.style === named) { q.namedRan++; if (verdict !== 'ok') q.namedBroke++; }
+  }
+}
+const lines = [`| Quake | Broke | Hit the wrong element | Broke ${named} | Locators tried |`, '|---|---|---|---|---|',
+  ...Object.values(quakes).sort((a, b) => b.broke / b.ran - a.broke / a.ran).map((q) => `| \`${q.id}\` | ${pct(q.broke, q.ran)} | ${pct(q.wrong, q.ran)} | ${pct(q.namedBroke, q.namedRan)} | ${q.ran} |`)];
+fs.writeFileSync(path.join(__dirname, 'by-quake.md'), `${lines.join('\n')}\n`);
+console.log(`\n${lines.join('\n')}`);
