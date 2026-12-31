@@ -154,6 +154,25 @@ A second study compared 240 elements inside open shadow roots with 223 ordinary 
 
 There are two smaller studies as well, on two changes at once and on placeholders and alt text. See [all the studies](https://github.com/shuja990/domquake/blob/main/study/README.md).
 
+## A lint rule to go with it
+
+Counting is fine in a test about sort order. It is risky when an action follows, as in `.nth(3).click()`. This [ESLint](https://eslint.org) rule flags only the risky kind. The idea came from pietrzakadrian, in the comments on [the article](https://dev.to/shuja990/i-shook-37-websites-to-see-which-playwright-locators-break-4nd2).
+
+```js
+// eslint.config.mjs
+export default [{
+  files: ['tests/**/*.{js,mjs}'], // for .ts files, set up typescript-eslint first
+  rules: {
+    'no-restricted-syntax': ['error', {
+      selector: "CallExpression[callee.property.name=/^(click|dblclick|tap|fill|press|pressSequentially|check|uncheck|setChecked|selectOption|setInputFiles|hover|dragTo|clear)$/] > MemberExpression.callee CallExpression[callee.property.name=/^(nth|first|last)$/]",
+      message: 'Do not act on a counted element. Say what it belongs to instead.',
+    }],
+  },
+}];
+```
+
+It misses two cases: a locator that is saved in a variable and clicked later, and counting inside a selector, like `tr:nth-child(3)`. domquake finds both. If you want to forbid all counting, `eslint-plugin-playwright` has a rule for that: `no-nth-methods`.
+
 ## How it works
 
 1. While your tests run, domquake notes each locator just before it is used and copies the page as plain data.

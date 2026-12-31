@@ -62,6 +62,33 @@ function styles() {
   return out;
 }
 
+/**
+ * Runs in the lab page. Finds lists made of plain tags: three or more neighbours with the same
+ * tag and class, each with something to click or fill in. Returns the items and their texts.
+ */
+function divLists() {
+  const squash = (s) => (s || '').replace(/\s+/g, ' ').trim();
+  const lists = [];
+  for (const parent of document.body.querySelectorAll('*')) {
+    const groups = {};
+    for (const el of parent.children) {
+      const cls = el.getAttribute('class');
+      if (!cls || !['div', 'article', 'section', 'a', 'span'].includes(el.localName) || !el.getClientRects().length || el.closest('li, tr, nav')) continue;
+      (groups[`${el.localName}|${cls}`] ||= []).push(el);
+    }
+    for (const group of Object.values(groups)) {
+      if (group.length >= 3 && group.every((el) => el.matches('a, button') || el.querySelector('a[href], button, input, select'))) lists.push(group);
+    }
+  }
+  const textsOf = (el) => {
+    const out = [];
+    const walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
+    while (walker.nextNode()) if (squash(walker.currentNode.data) && !walker.currentNode.parentElement.closest('script, style, noscript')) out.push(squash(walker.currentNode.data));
+    return out;
+  };
+  return lists.map((items) => ({ items, texts: items.map(textsOf) }));
+}
+
 /** Open every page, copy it into a lab and hand the lab to work(lab, url, seed). */
 async function eachPage(browser, urls, workers, work) {
   const queue = [...urls.entries()];
@@ -101,4 +128,4 @@ const judge = (locator) => locator.evaluateAll((els) => window.__domquake.judge(
 const isTarget = (locator) => locator.evaluateAll((els) => els.length === 1 && els[0] === window.__domquake.target).catch(() => false);
 const percent = (a, b, digits = 0) => (b ? Number(((a / b) * 100).toFixed(digits)) : null);
 
-module.exports = { shuffled, readPages, styles, eachPage, judge, isTarget, percent };
+module.exports = { shuffled, readPages, styles, divLists, eachPage, judge, isTarget, percent };

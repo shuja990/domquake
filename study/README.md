@@ -10,6 +10,7 @@ Each script opens public pages, makes a copy, and shakes locators on the copy. T
 | `pairs.js` | Do two changes at once break more than each one alone? | [pairs.json](pairs.json) |
 | `same-text.js` | Does the wrong element carry the same text as the right one? | [same-text.json](same-text.json) |
 | `list-labels.js` | What names an item in a list made of plain `<div>`s? | [list-labels.json](list-labels.json) |
+| `label-changes.js` | Does that name change by itself, like "2 minutes ago"? | [label-changes.json](label-changes.json) |
 | `placeholder-alt.js` | How do `getByPlaceholder` and `getByAltText` hold up? | [placeholder-alt.json](placeholder-alt.json) |
 
 ## Two changes at once
@@ -48,3 +49,14 @@ We looked at lists made of neighbours with the same tag and class, outside `<li>
 | First text that the other items do not have | 90% | 90% |
 
 This says whether a label tells the items apart at one moment. It does not say whether the label stays the same later: a price or a date can also be the first text that differs.
+
+## Do those names change by themselves?
+
+We opened every page twice and compared the first text that differs, for items we could recognise by their link. None had changed.
+
+| Run | Compared | Changed | Time between visits |
+|---|---|---|---|
+| First, quoted in the article's comments | 478 | 0 | 38 seconds |
+| Second, saved in `label-changes.json` | 499 | 0 | 35 seconds |
+
+This is a weak test. Most of the pages are documentation and shops, not live feeds, and half a minute is short. In both runs only 5 names looked like a time, a date or a number, and each of those items also had a steadier text that differs. So skipping such texts costs nothing here.
